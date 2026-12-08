@@ -308,6 +308,12 @@
     "spawn.mp3"
    ],
    "source": "synthesised (tools/audio/convert_audio.py)"
+  },
+  "victory": {
+   "files": [
+    "victory.mp3"
+   ],
+   "source": "synthesised (tools/audio/victory_options.py: A, the brass swell - the user's pick, 2026-12-07)"
   }
  },
  "loop": {
