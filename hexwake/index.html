@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="theme-color" content="#0b0717">
+<meta name="description" content="Fly the drift. Chart the galaxy. A space flight game you can play with one hand.">
+<meta property="og:title" content="HEXWAKE"><meta property="og:type" content="website"><meta property="og:description" content="Fly the drift. Chart the galaxy. Can you beat my run?">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="HEXWAKE">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>HEXWAKE</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1l9.5 5.5v11L12 23l-9.5-5.5v-11z' fill='%230b0717' stroke='%23ffb054' stroke-width='2'/%3E%3Cpath d='M12 6l4 11-4-2.5L8 17z' fill='%23ffd166'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="crate" viewBox="0 0 100 112"><path d="M50 3L97 29.5v53L50 109 3 82.5v-53z" fill="currentColor"/><path d="M50 3L97 29.5 50 56 3 29.5z" fill="#fff" opacity=".46"/><path d="M3 29.5L50 56v53L3 82.5z" fill="#0b0717" opacity=".26"/><path d="M97 29.5L50 56v53l47-26.5z" fill="#0b0717" opacity=".52"/><path d="M3 39L50 65.5 97 39v6L50 71.5 3 45z" fill="#fff" opacity=".3"/><path d="M9 49l36 20v14L9 63z" fill="#fff" opacity=".2"/><path d="M50 14L70 25.5 50 37 30 25.5z" fill="#fff" opacity=".75"/><path d="M3 29.5L50 56l47-26.5M50 56v53" fill="none" stroke="#fff" stroke-width="2.6" opacity=".95"/><path d="M50 3L97 29.5v53L50 109 3 82.5v-53z" fill="none" stroke="#fff" stroke-width="2.2" opacity=".7"/></symbol></svg>
+<div id="nogl"><h1>HEXWAKE needs WebGL 2</h1><p>Open it in a current version of Chrome, Edge, Firefox or Safari with hardware acceleration turned on.</p></div>
+
+<div id="boot"><h1>HEX<span>WAKE</span></h1></div>
+
+<section id="title" class="scr">
+  <div class="t-mark"><h1>HEX<span>WAKE</span></h1><p>Fly the drift. Chart the galaxy.</p></div>
+  <button class="btn big nav shine" data-act="begin"><span id="t-go">Press Space to fly</span></button>
+  <p id="t-ch" hidden></p>
+  <button class="acct" data-act="login" hidden></button>
+</section>
+
+<section id="hud" class="scr">
+  <div class="h-top">
+  <div class="h-l"><div id="h-hulls"></div><div id="h-shield"></div><div id="h-arm"><span><i></i></span></div></div>
+  <div class="h-c">
+    <div class="prog"><i id="h-fill"></i><u></u><b id="h-ghost" title="3-star pace"></b><s id="h-gh" title="Your best run"></s><em id="h-ship"></em></div>
+    <div class="h-row"><div id="h-stars"></div><div id="h-vs"><b></b><span><i></i><em></em></span></div><div id="h-time">0:00.0</div></div>
+  </div>
+  <div class="h-r"><div id="h-dust" class="res dust"></div><div id="h-ore" class="res ore"></div><div id="h-core" class="res core"></div><button id="h-pause" class="ibtn" data-act="pause" aria-label="Pause"><svg viewBox="0 0 24 24" class="ic"><path d="M8 5v14M16 5v14"/></svg></button></div>
+  </div>
+  <div id="h-coach" hidden></div>
+  <div class="h-mid">
+    <div id="h-pu"></div>
+    <div id="h-bst"></div>
+    <div id="h-banner"><small></small><h2></h2><p></p></div>
+    <div id="h-hint"></div>
+    <div id="h-boss" hidden><b></b><div><i></i></div></div>
+    <div id="h-chain"><b></b><span></span><i></i></div>
+  </div>
+  <div class="h-boost"><svg viewBox="0 0 24 24" class="ic"><path d="M13 2L5 13h6l-1 9 9-13h-7z"/></svg><div id="h-boost"><i></i></div></div>
+  <button id="h-tb" aria-label="Boost"><svg viewBox="0 0 24 24" class="ic"><path d="M13 2L5 13h6l-1 9 9-13h-7z"/></svg><span class="k">Space</span></button>
+</section>
+
+<section id="map" class="scr">
+  <header class="bar">
+    <div class="wm">HEX<span>WAKE</span></div>
+    <div id="m-prog"></div>
+    <div class="sp"></div>
+    <div id="m-wal" class="wal"></div>
+    <button class="btn sm nav" data-act="dock" id="m-dock"></button>
+    <button class="acct" data-act="login" hidden></button>
+    <button class="btn sm nav ghost" data-act="invite" id="m-share" title="Friends" aria-label="Friends"><svg viewBox="0 0 24 24" class="ic"><path d="M4 8h16v4H4zM6 12v9h12v-9M12 8v13M12 8C6 8 6.5 2.5 9 2.5S12 8 12 8s.5-5.5 3-5.5S18 8 12 8"/></svg><span>Friends</span><em hidden></em></button>
+    <button class="ibtn nav" data-act="settings" title="Settings" aria-label="Settings"><svg viewBox="0 0 24 24" class="ic"><path d="M10.4 5.2L10.5 2.5L13.5 2.5L13.6 5.2L15.7 6.1L17.6 4.2L19.8 6.4L17.9 8.3L18.8 10.4L21.5 10.5L21.5 13.5L18.8 13.6L17.9 15.7L19.8 17.6L17.6 19.8L15.7 17.9L13.6 18.8L13.5 21.5L10.5 21.5L10.4 18.8L8.3 17.9L6.4 19.8L4.2 17.6L6.1 15.7L5.2 13.6L2.5 13.5L2.5 10.5L5.2 10.4L6.1 8.3L4.2 6.4L6.4 4.2L8.3 6.1zM12 8.8a3.2 3.2 0 100 6.4 3.2 3.2 0 000-6.4"/></svg></button>
+  </header>
+  <p id="m-tip"></p>
+  <div id="m-side"><button id="m-raid" class="btn nav" data-act="toraid" hidden><svg viewBox="0 0 24 24" class="ic"><path d="M12 3l9 17H3zM12 10v5M12 17v1"/></svg><span><b>Under attack</b><i></i></span></button><button id="m-day" class="btn nav" data-act="fetch" hidden><svg viewBox="0 0 24 24" class="ic"><path d="M3.5 11h17v9h-17zM3.5 11V9.5A5.5 5.5 0 019 4h6a5.5 5.5 0 015.5 5.5V11M10 11v4h4v-4"/></svg><span><b></b><i></i></span></button><div id="m-bst"></div></div>
+  <button id="m-crate" class="btn nav" data-act="invite" hidden><svg class="cr"><use href="#crate"/></svg><span><b></b><i></i></span></button>
+  <aside id="m-panel" class="panel"><button id="m-grab" data-act="sheet" title="Swipe down or tap to hide" aria-label="Hide hex details" aria-expanded="true"></button><div id="m-body"></div></aside>
+</section>
+
+<section id="dock" class="scr">
+  <header class="bar">
+    <button class="btn sm nav ghost bk" data-act="back" id="d-back"></button>
+    <h2>Garage</h2>
+    <div class="sp"></div>
+    <div id="d-wal" class="wal"></div>
+  </header>
+  <div id="d-view"><p id="d-tip"></p><div id="d-name"></div><div id="d-acts"><button id="d-share" class="ibtn nav" data-act="share" title="Show off your ship" aria-label="Show off your ship"><svg viewBox="0 0 24 24" class="ic"><path d="M12 3v12M7.5 7.5L12 3l4.5 4.5M5 12v8h14v-8"/></svg></button><button id="d-full" class="btn sm nav ghost" data-act="full"></button></div></div>
+  <aside id="d-side"><div class="tabs" id="d-tabs"></div><div id="d-info"></div><div id="d-body"></div></aside>
+</section>
+
+<section id="results" class="scr veil"><div id="r-body"></div></section>
+<section id="pause" class="scr veil"><div class="panel mid"><h2>Expedition paused</h2><p id="p-info"></p><button class="btn nav" data-act="resume">Resume</button><button class="btn nav ghost" data-act="settings">Settings</button><button class="btn nav ghost" data-act="abort">End run, keep haul</button></div></section>
+<section id="down" class="scr veil"><div class="panel mid" id="dn-body"></div></section>
+<section id="settings" class="scr veil"><div class="panel mid" id="s-body"></div></section>
+<section id="share" class="scr">
+  <header class="bar"><button class="btn sm nav ghost bk" data-act="back" id="sh-back"></button><h2>Friends</h2><div class="sp"></div><div id="sh-wal" class="wal"></div></header>
+  <div id="sh-view"><div id="sh-name"></div></div>
+  <aside id="sh-side"><div id="sh-body"></div></aside>
+</section>
+<section id="sheet" class="scr veil"><div class="panel sh">
+  <header class="sh-h"><button class="btn sm nav ghost bk" data-act="sheetclose" id="st-back"></button><h2 id="st-t"></h2></header>
+  <div class="sh-l"><canvas id="sh-card" width="1200" height="630"></canvas></div>
+  <div class="sh-r"><p id="st-s"></p><label id="st-nick"><span>Your name</span><input id="sh-nick" class="nav" type="text" maxlength="14" autocomplete="off" spellcheck="false"></label><div id="st-pals"></div><div id="sh-go"></div><p id="sh-msg" role="status"></p></div>
+</div></section>
+<section id="note" class="scr veil"><div class="lo"><div class="crate"><svg viewBox="0 0 24 24" class="ic"><path d="M4 8h16v4H4zM6 12v9h12v-9M12 8v13M12 8C6 8 6.5 2.5 9 2.5S12 8 12 8s.5-5.5 3-5.5S18 8 12 8"/></svg></div><h2 id="lo-t"></h2><p id="lo-s"></p><button class="btn big nav shine" id="lo-th" hidden></button><button class="btn big nav" data-act="noteok" id="lo-ok">OK</button></div></section>
+<section id="vault" class="scr" data-act="vtap"><div class="v-box"><small id="v-k"></small><h2 id="v-t"></h2><p id="v-s"></p><div id="v-reel"></div><div id="v-num"></div><div id="v-chips"></div><div id="v-next"></div><div id="v-go"></div></div><p id="v-tip"></p></section>
+<canvas id="ov"></canvas>
+<div id="wait" role="status"><i></i><p></p></div>
+
+<script src="js/core.js"></script><script src="js/data.js"></script><script src="js/meshes.js"></script><script src="js/ships.js"></script><script src="js/gl.js"></script><script src="js/hull.js"></script><script src="js/music.js"></script><script src="js/audio.js"></script><script src="js/level.js"></script><script src="js/fx.js"></script><script src="js/raid.js"></script><script src="js/daily.js"></script><script src="js/event.js"></script><script src="js/badges.js"></script><script src="js/ghost.js"></script><script src="js/ascend.js"></script><script src="js/run.js"></script><script src="js/chart.js"></script><script src="js/map.js"></script><script src="js/garage.js"></script><script src="js/vault.js"></script><script src="js/guide.js"></script><script src="js/coach.js"></script><script src="js/ui.js"></script><script src="js/cg.js"></script><script src="js/share.js"></script><script src="js/main.js"></script>
+</body>
+</html>

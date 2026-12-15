@@ -44,6 +44,7 @@ self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
   if (url.origin !== location.origin) return;
   if (url.pathname.startsWith('/aivilo/')) return; // the AIVILO game (its own folder) manages its own files
+  if (url.pathname.startsWith('/hexwake/')) return; // the HEXWAKE game (its own folder) too
 
   const isCode = url.pathname.endsWith('.js') || url.pathname.endsWith('.html') || url.pathname.endsWith('.css') || e.request.mode === 'navigate';
 
